@@ -10,8 +10,8 @@ namespace Gamma.GtkWidgets
 	[System.ComponentModel.Category("Gamma Gtk")]
 	public class yButton : Button
 	{
-		private ICommand command;
-		private Func<object> commandArgument;
+		private ICommand _command;
+		private Func<object> _commandArgumentFunc;
 
 		public BindingControler<yButton> Binding { get; private set; }
 
@@ -21,16 +21,16 @@ namespace Gamma.GtkWidgets
 			Clicked += (sender, args) => GrabFocus();
 		}
 
-		public void BindCommand(ICommand command, Func<object> commandArgument = null)
+		public void BindCommand(ICommand command, Func<object> commandArgumentFunc = null)
 		{
-			if(this.command != null) {
+			if(_command != null) {
 				throw new InvalidOperationException("Биндинг можно настроить только для одной команды");
 			}
 
-			this.command = command;
-			this.commandArgument = commandArgument;
+			_command = command;
+			_commandArgumentFunc = commandArgumentFunc;
 			command.CanExecuteChanged += CommandCanExecuteChanged;
-			Sensitive = command.CanExecute(commandArgument);
+			Sensitive = command.CanExecute(commandArgumentFunc?.Invoke());
 
 			if(command is BusyCommand busyCommand) {
 				Label = busyCommand.Text;
@@ -51,21 +51,18 @@ namespace Gamma.GtkWidgets
 		protected override void OnClicked() 
 		{
 			base.OnClicked();
-
-			if(command != null) {
-				command.Execute(commandArgument);
-			}
+			_command?.Execute(_commandArgumentFunc?.Invoke());
 		}
 
 		private void CommandCanExecuteChanged(object sender, EventArgs e) 
 		{
-			Sensitive = command.CanExecute(commandArgument);
+			Sensitive = _command.CanExecute(_commandArgumentFunc?.Invoke());
 		}
 
 		protected override void OnDestroyed() {
-			if(command != null) {
-				command.CanExecuteChanged -= CommandCanExecuteChanged;
-				if(command is BusyCommand busyCommand) {
+			if(_command != null) {
+				_command.CanExecuteChanged -= CommandCanExecuteChanged;
+				if(_command is BusyCommand busyCommand) {
 					busyCommand.PropertyChanged -= BusyCommandPropertyChanged;
 				}
 			}
