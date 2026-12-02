@@ -1,7 +1,8 @@
-﻿using System;
+using System;
 using System.ComponentModel.DataAnnotations;
 using QS.DomainModel.Entity;
 using QS.DomainModel.Entity.EntityPermissions;
+using QS.HistoryLog;
 
 namespace QS.BusinessCommon.Domain
 {
@@ -9,6 +10,7 @@ namespace QS.BusinessCommon.Domain
 		NominativePlural = "единицы измерения",
 		Nominative = "единица измерения")]
 	[EntityPermission]
+	[HistoryTrace]
 	public class MeasurementUnits : PropertyChangedBase, IDomainObject
 	{
 		#region Свойства

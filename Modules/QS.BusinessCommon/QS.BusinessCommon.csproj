@@ -8,6 +8,7 @@
     </PropertyGroup>
 
     <ItemGroup>
+      <ProjectReference Include="..\..\QS.HistoryLog\QS.HistoryLog.csproj" />
       <ProjectReference Include="..\..\QS.Project.Core\QS.Project.Core.csproj" />
     </ItemGroup>
 
