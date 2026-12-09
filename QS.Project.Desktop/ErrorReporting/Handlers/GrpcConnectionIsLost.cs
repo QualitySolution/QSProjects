@@ -1,4 +1,5 @@
 using System;
+using Google.Protobuf;
 using Grpc.Core;
 using QS.Dialog;
 using QS.Utilities.Debug;
@@ -34,6 +35,11 @@ namespace QS.ErrorReporting.Handlers {
 		}
 
 		private static bool IsConnectionFailure(RpcException exception) {
+			// Ошибка разбора protobuf может прийти даже со статусом Unavailable.
+			if(exception.FindExceptionTypeInInner<InvalidProtocolBufferException>() != null
+				|| exception.Status.DebugException?.FindExceptionTypeInInner<InvalidProtocolBufferException>() != null)
+				return false;
+
 			switch(exception.StatusCode) {
 				case StatusCode.Unavailable:
 				case StatusCode.DeadlineExceeded:
