@@ -1,6 +1,7 @@
 ﻿using System;
 namespace QS.Utilities
 {
+	[Obsolete("Используйте QS.Utilities.Numeric.MoneyFormatter.")]
 	public static class CurrencyWorks
 	{
 		public static string CurrencyShortName = "₽";
