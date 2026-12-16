@@ -182,7 +182,7 @@ namespace QS.Extensions.Observable.Collections.List
 			return ((IObservableList<T>)collection).Contains((T)entity);
 		}
 
-		public new IEnumerable GetElements(object collection) {
+		public IEnumerable GetElements(object collection) {
 			return (IEnumerable)collection;
 		}
 
