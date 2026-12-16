@@ -126,8 +126,7 @@ namespace QS.DbManagement
 					continue;
 				}
 
-				if((expectedProductCode != null)
-					&& (productCode != expectedProductCode))
+				if(productCode != expectedProductCode)
 					continue;
 
 				result.Add(new DbInfo {

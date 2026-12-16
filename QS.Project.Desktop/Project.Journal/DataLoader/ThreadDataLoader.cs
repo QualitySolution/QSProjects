@@ -16,8 +16,6 @@ namespace QS.Project.Journal.DataLoader
 	{
 		private static NLog.Logger logger = NLog.LogManager.GetCurrentClassLogger();
 
-		private int numberOfPreviousNodesRead;
-
 		#region Обязательные внешние зависимости
 
 		private readonly IUnitOfWorkFactory unitOfWorkFactory;
