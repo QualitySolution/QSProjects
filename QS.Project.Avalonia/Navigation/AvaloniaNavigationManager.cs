@@ -139,7 +139,7 @@ public class AvaloniaNavigationManager : NavigationManagerBase, INavigationManag
 			return tabFactory;
 	}
 
-	protected override void OpenPage(IPage masterPage, IPage page) {
+	protected override void OpenPage(IPage? masterPage, IPage page) {
 		if(!Dispatcher.UIThread.CheckAccess()) {
 			Dispatcher.UIThread.Invoke(() => OpenPage(masterPage, page));
 			return;
@@ -171,27 +171,13 @@ public class AvaloniaNavigationManager : NavigationManagerBase, INavigationManag
 
 	// открытая из другой вкладки встаёт сразу за ней, из меню — в конец
 	void AddTab(IPage? masterPage, IPage page) {
-		var avaloniaPage = ResolveView(page);
+		var avaloniaPage = (IAvaloniaPage)page;
 		int masterIndex = masterPage is IAvaloniaPage masterTab ? Pages.IndexOf(masterTab) : -1;
 		if(masterIndex >= 0)
 			Pages.Insert(masterIndex + 1, avaloniaPage);
 		else
 			Pages.Add(avaloniaPage);
 		CurrentPage = page;
-	}
-
-	IAvaloniaPage ResolveView(IPage page) {
-		var avaloniaPage = (IAvaloniaPage)page;
-		avaloniaPage.View = MakePageContent(page);
-		return avaloniaPage;
-	}
-
-	Control MakePageContent(IPage page) {
-		var view = viewResolver.Resolve(page.ViewModel);
-		if(view == null)
-			throw new InvalidOperationException($"View для {page.ViewModel.GetType()} не создано через {viewResolver.GetType()}.");
-
-		return PageView.Wrap(view);
 	}
 
 	#region WindowDialogs
@@ -223,7 +209,9 @@ public class AvaloniaNavigationManager : NavigationManagerBase, INavigationManag
 			});
 
 	void OpenWindowPage(IPage? masterPage, IAvaloniaWindowPage page) {
-		page.View = MakePageContent(page);
+		var view = viewResolver.Resolve(page.ViewModel)
+			?? throw new InvalidOperationException($"View для {page.ViewModel.GetType()} не создано через {viewResolver.GetType()}.");
+		page.View = PageView.Wrap(view);
 
 		var window = new AvaloniaPageWindow(page,
 			closing => CanClosePage(closing, CloseSource.ClosePage) && ConfirmUnsavedChanges(closing),

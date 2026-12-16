@@ -22,13 +22,19 @@ internal static class AvaloniaPageBuilder {
 		var scope = addingRegistrations == null
 			? container.BeginLifetimeScope()
 			: container.BeginLifetimeScope(addingRegistrations);
-		var resolveTimer = Stopwatch.StartNew();
-		var viewModel = scope.Resolve<TViewModel>(ctorArgs);
-		logger.Debug($"Avalonia page: {typeof(TViewModel).Name} разрешена из DI за {resolveTimer.Elapsed.TotalMilliseconds:F0} мс.");
-		configureViewModel?.Invoke(viewModel);
+		try {
+			var resolveTimer = Stopwatch.StartNew();
+			var viewModel = scope.Resolve<TViewModel>(ctorArgs);
+			logger.Debug($"Avalonia page: {typeof(TViewModel).Name} разрешена из DI за {resolveTimer.Elapsed.TotalMilliseconds:F0} мс.");
+			configureViewModel?.Invoke(viewModel);
 
-		var page = makePage(viewModel, hash);
-		page.PageClosed += (_, _) => scope.Dispose();
-		return page;
+			var page = makePage(viewModel, hash);
+			page.PageClosed += (_, _) => scope.Dispose();
+			return page;
+		}
+		catch {
+			scope.Dispose();
+			throw;
+		}
 	}
 }

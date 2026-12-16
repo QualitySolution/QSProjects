@@ -1,4 +1,5 @@
 using Autofac;
+using Avalonia.Threading;
 using QS.ViewModels.Dialog;
 using System;
 using System.Collections.Generic;
@@ -6,7 +7,7 @@ using System.Linq;
 
 namespace QS.Navigation;
 
-public class AvaloniaPageTabFactory(ILifetimeScope container) : IViewModelsPageFactory {
+public class AvaloniaPageTabFactory(ILifetimeScope container, IAvaloniaViewResolver viewResolver) : IViewModelsPageFactory {
 	public IPage<TViewModel> CreateViewModelNamedArgs<TViewModel>(
 		IDialogViewModel master,
 		IDictionary<string, object> ctorArgs,
@@ -17,7 +18,7 @@ public class AvaloniaPageTabFactory(ILifetimeScope container) : IViewModelsPageF
 		AvaloniaPageBuilder.Create(container,
 			ctorArgs.Select(pair => new NamedParameter(pair.Key, pair.Value)),
 			hash, addingRegistrations, configureViewModel,
-			(viewModel, pageHash) => new AvaloniaPage<TViewModel>(viewModel, pageHash));
+			CreatePage<TViewModel>);
 
 	public IPage<TViewModel> CreateViewModelTypedArgs<TViewModel>(
 		IDialogViewModel master,
@@ -30,5 +31,13 @@ public class AvaloniaPageTabFactory(ILifetimeScope container) : IViewModelsPageF
 		AvaloniaPageBuilder.Create(container,
 			ctorTypes.Zip(ctorValues, (type, val) => new TypedParameter(type, val)),
 			hash, addingRegistrations, configureViewModel,
-			(viewModel, pageHash) => new AvaloniaPage<TViewModel>(viewModel, pageHash));
+			CreatePage<TViewModel>);
+
+	private AvaloniaPage<TViewModel> CreatePage<TViewModel>(TViewModel viewModel, string hash)
+		where TViewModel : IDialogViewModel =>
+		Dispatcher.UIThread.Invoke(() => {
+			var view = viewResolver.Resolve(viewModel)
+				?? throw new InvalidOperationException($"View для {viewModel.GetType()} не создано через {viewResolver.GetType()}.");
+			return new AvaloniaPage<TViewModel>(viewModel, hash, PageView.Wrap(view));
+		});
 }
