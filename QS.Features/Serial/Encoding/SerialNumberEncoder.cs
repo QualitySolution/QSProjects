@@ -65,7 +65,7 @@ namespace QS.Serial.Encoding
 				{
 					summaryArray = Base58Encoding.DecodeWithCheckSum(digits);
 				}
-				catch (FormatException ex)
+				catch (FormatException)
 				{
 					return;
 				}

@@ -15,7 +15,7 @@ public partial class LauncherApp() : Application
 	private static readonly Uri QsProjectThemeSource =
 		new("avares://QS.Project.Avalonia/Themes/QSProjectTheme.axaml");
 
-	public Func<MainWindow> MainWindowGetter { get; set; }
+	public Func<MainWindow>? MainWindowGetter { get; set; }
 	public Uri? PaletteSource { get; set; }
 
 	public override void Initialize() {

@@ -5,7 +5,7 @@ using Avalonia.Threading;
 namespace QS.Project.ExceptionHandling;
 public class RxExceptionHandler : IObserver<Exception>
 {
-	public Action<Exception> OnExceptionAction { get; set; }
+	public Action<Exception>? OnExceptionAction { get; set; }
 
 	public void OnCompleted()
 	{
