@@ -22,7 +22,7 @@ public class AvaloniaViewResolver : IAvaloniaViewResolver {
 	Assembly[] lookupAssemblies;
 
 	public AvaloniaViewResolver(AvaloniaViewFactory viewFactory, params Type[] typesInLookupAssemblies) 
-		: this(viewFactory, typesInLookupAssemblies.Select(Assembly.GetAssembly).ToArray()) {
+		: this(viewFactory, typesInLookupAssemblies.Select(type => type.Assembly).ToArray()) {
 	}
 
 	public AvaloniaViewResolver(AvaloniaViewFactory viewFactory, params Assembly[] lookupAssemblies) {
@@ -30,9 +30,11 @@ public class AvaloniaViewResolver : IAvaloniaViewResolver {
 		this.viewFactory = viewFactory;
 	}
 
-	public Control Resolve(object viewModel, string? viewSuffix = null) {
+	public Control? Resolve(object viewModel, string? viewSuffix = null) {
 		string suffix = viewSuffix ?? "View";
-		var fullClassName = viewModel.GetType().FullName;
+		var viewModelType = viewModel.GetType();
+		var fullClassName = viewModelType.FullName
+			?? throw new InvalidOperationException($"У типа {viewModelType} отсутствует полное имя класса.");
 		var match = Regex.Matches(fullClassName, "^([a-zA-Z\\d\\.]+)\\.ViewModels(\\.[a-zA-Z\\d\\.]+)*\\.([a-zA-Z\\d]+)ViewModel$");
 		if(match.Count != 1)
 			throw new InvalidOperationException($"Имя класса {fullClassName} не соответствует шаблону `[CoreNamespace].ViewModels.[SubNamespaces].[Name]ViewModel`");
@@ -40,7 +42,7 @@ public class AvaloniaViewResolver : IAvaloniaViewResolver {
 		var expectedViewName = $"{groups[1].Value}.Views{groups[2].Value}.{groups[3].Value}{suffix}";
 
 		foreach(var assembly in lookupAssemblies) {
-			Type viewClass = assembly.GetType(expectedViewName);
+			var viewClass = assembly.GetType(expectedViewName);
 			if(viewClass != null) {
 				return viewFactory.Create(viewClass, viewModel);
 			}
