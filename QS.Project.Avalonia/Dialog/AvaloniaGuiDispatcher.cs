@@ -17,15 +17,9 @@ public class AvaloniaGuiDispatcher : IGuiDispatcher
 
 	private static DateTime lastRedraw = DateTime.MinValue;
 
-	public static Thread GuiThread;
+	private readonly Thread guiThread = Thread.CurrentThread;
 
-	public AvaloniaGuiDispatcher()
-	{
-		// Сохраняем текущий поток как поток GUI
-		GuiThread = Thread.CurrentThread;
-	}
-
-	Thread IGuiDispatcher.GuiThread => GuiThread;
+	Thread IGuiDispatcher.GuiThread => guiThread;
 
 	public void RunInGuiTread(Action action)
 	{
