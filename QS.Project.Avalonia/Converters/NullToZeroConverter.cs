@@ -5,8 +5,16 @@ using Avalonia.Data.Converters;
 namespace QS.Project.Converters;
 
 /// <summary>
-/// Показывает null как 0, а 0 при вводе превращает обратно в null. Для числовых полей, где 0 означает «не задано».
+/// Привязка для nullable-числа, у которого ноль в интерфейсе означает «не задано».
 /// </summary>
+/// <remarks>
+/// При чтении из модели <c>null</c> отображается как <c>0</c>. При записи в модель
+/// очистка поля и явно введённый ноль дают <c>null</c>. Ненулевое значение
+/// преобразуется к числовому типу свойства.
+/// Если модели нужно различать пустое поле и явно введённый ноль, используйте прямую
+/// привязку к nullable-свойству. Если очистка должна записать ноль в <c>decimal</c>,
+/// используйте <see cref="EmptyDecimalToZeroConverter"/>.
+/// </remarks>
 public class NullToZeroConverter : IValueConverter {
 	public static readonly NullToZeroConverter Instance = new();
 
