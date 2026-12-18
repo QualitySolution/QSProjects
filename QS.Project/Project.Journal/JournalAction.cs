@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace QS.Project.Journal
@@ -55,6 +55,10 @@ namespace QS.Project.Journal
 		/// Функция получения названия кнопки(Title). 
 		/// </summary>
 		private readonly Func<object[], string> titleFunc;
+		/// <summary>
+		/// Функция получения всплывающей подсказки. 
+		/// </summary>		
+		public Func<object[], string> TooltipTextFunc { get; set; }
 		/// <summary>
 		/// Дочерние действия.
 		/// </summary>
