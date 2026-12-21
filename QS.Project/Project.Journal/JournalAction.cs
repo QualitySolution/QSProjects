@@ -1,4 +1,4 @@
-﻿using System;
+using System;
 using System.Collections.Generic;
 
 namespace QS.Project.Journal
@@ -56,6 +56,10 @@ namespace QS.Project.Journal
 		/// </summary>
 		private readonly Func<object[], string> titleFunc;
 		/// <summary>
+		/// Функция получения всплывающей подсказки. 
+		/// </summary>		
+		public Func<object[], string> TooltipTextFunc { get; set; }
+		/// <summary>
 		/// Дочерние действия.
 		/// </summary>
 		/// <value>The child actions.</value>
@@ -68,6 +72,8 @@ namespace QS.Project.Journal
 		public Action<object[]> ExecuteAction { get; set; }
 		
 		public string GetTitle(object[] selectedNodes) => titleFunc.Invoke(selectedNodes);
+
+		public string GetTooltipText(object[] selectedNodes) => TooltipTextFunc?.Invoke(selectedNodes);
 
         public bool GetSensitivity(object[] selectedNodes) => sensitiveFunc.Invoke(selectedNodes);
 
