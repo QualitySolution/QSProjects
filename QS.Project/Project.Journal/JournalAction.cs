@@ -73,6 +73,8 @@ namespace QS.Project.Journal
 		
 		public string GetTitle(object[] selectedNodes) => titleFunc.Invoke(selectedNodes);
 
+		public string GetTooltipText(object[] selectedNodes) => TooltipTextFunc?.Invoke(selectedNodes);
+
         public bool GetSensitivity(object[] selectedNodes) => sensitiveFunc.Invoke(selectedNodes);
 
         public bool GetVisibility(object[] selectedNodes) => visibleFunc.Invoke(selectedNodes);

@@ -429,8 +429,7 @@ namespace QS.Journal.GtkUI
 				return; // Если элемент не виден, то не хуй его создавать.
 			var item = new MenuItem(popupAction.GetTitle(selectedItems));
 			item.Sensitive = popupAction.GetSensitivity(selectedItems);
-			if(popupAction is JournalAction action)
-				item.TooltipText = action.TooltipTextFunc?.Invoke(selectedItems);
+			item.TooltipText = popupAction.GetTooltipText(selectedItems);
 			
 			if(popupAction.ChildActions.Any()) {
 				var subMenu = new Menu();
